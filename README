@@ -1,0 +1,110 @@
+# Foreign Exchange Currency CLI Tool
+
+# Overview
+
+This script provides a simple command-line interface for interacting with live currency exchange rates via the Frankfurter API,
+caching the results locally in an SQLite database, and allowing offline conversions.
+
+The script supports:
+Fetching fresh exchange rates
+Storing rates in SQLite
+Converting between currencies
+Listing available currencies
+Showing last update time
+Returning structured JSON output
+
+
+Requirements
+
+Python 3.8+
+Installed dependencies: pip install requests
+
+
+Project Structure
+
+main.py
+foreign_exchange.db         # auto-created on first run
+
+
+How It Works
+
+1. On each execution, the script checks the local database.
+2. If more than 20 minutes passed since the last update → it fetches new exchange rates from Frankfurter API.
+3. All responses to the user are returned in JSON format.
+4. The user interacts using command-line flags.
+
+
+Usage
+
+1. Ensure you have Python 3.8+ installed.
+
+2. (Linux only) Make the script executable:
+   chmod +x main.py
+
+3. Run the script:
+   ./main.py -c EUR/USD -a 10
+   ./main.py -t
+   ./main.py -l
+
+No compilation is required since the tool is implemented in Python.
+
+Run the script using Python:
+python main.py [FLAGS]
+
+
+Available Flags
+
+  -h, --help            show this help message and exit
+  -c CURRENCY, --currency CURRENCY
+                        Currency pair in format FROM/TO (e.g. 'EUR/USD')
+  -a AMOUNT, --amount AMOUNT
+                        Amount to convert (only with -c)
+  -t, --time            Show the last time the data was updated
+  -l, --list            List all available currencies
+
+
+Examples
+
+Convert 100 SEK to ILS
+python main.py -c SEK/ILS -a 100
+
+response:
+{"conversion": {"from": "SEK", "to": "ILS", "amount": 100.0, "converted": 33.82969971205265, "rate": 0.3382969971205265}}
+
+
+Show last update time but do not convert:
+python3 main.py -t
+
+response:
+{"last_updated_time": "2025-11-13 09:15"}
+
+
+List all currencies:
+python main.py -l
+
+response:
+{"currencies": ["AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR"]}
+
+No flags:
+python main.py
+
+response:
+{"message": "No flags provided. Use -h for help."}
+
+
+Internal Logic Summary
+
+Database:
+rates(currency TEXT PRIMARY KEY, rate REAL)
+metadata(key TEXT PRIMARY KEY, value TEXT)
+
+On update:
+DB is refreshed with:
+All currencies from Frankfurter API
+Base currency "EUR" is manually inserted as rate=1.0
+
+Update interval:
+New API request every 20 minutes.
+
+
+Works on Windows, Linux, macOS
